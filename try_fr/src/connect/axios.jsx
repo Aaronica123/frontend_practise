@@ -1,14 +1,12 @@
 import axios from "axios";
 
-axios.create({
-    url:"",   
+const cn=axios.create({
+    url:"http://localhost:3001/",   
     headers:{
         "Content-Type":"application/json",
         "Authorization":"global_token"
     },
-    withCredentials:"include",
-    Authorization:"global_token"
+    withCredentials:"include"
 })
-axios.interceptors.request(
-    axios.AxiosHeaders({"Authorization":"global_token"})
-)
+
+export default cn;

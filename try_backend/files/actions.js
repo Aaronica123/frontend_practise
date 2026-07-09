@@ -17,15 +17,15 @@ export default async function Login(req,res){
         }
         const{user_id,password}=req.body;
         if(!user_id||!password){
-            return res.status(400).json({"message":"all fields should be filled"})
+            return res.status(400).json({"message":"all fields should be filled",auth:false})
         }
         const p=await cr.query(`select*from users where user_id=($1)`,[user_id]);
         if(p.rows.length==0||p.rows.length<0){
-            return res.status(404).json({"message":"User not found"})
+            return res.status(404).json({"message":"User not found",auth:false})
         }
         await bcrypt.compare(password,p.rows[0].password).then((data)=>{
             if(!data){
-                return res.status(409).json({"message":"password do not match"});
+                return res.status(409).json({"message":"password do not match",auth:false});
             }
             req.session.user={
                 user_id:user_id,
@@ -39,7 +39,7 @@ export default async function Login(req,res){
                     }
                     else{
                         resolve();
-                        return res.status(201).json({"message":"User is logged in"})
+                        return res.status(201).json({"message":"User is logged in",auth:true})
                     }
                 })
 
@@ -70,5 +70,45 @@ export async function create(req,res){
     }catch(error){
         console.log(error.message);
         return res.status(500).json({"message":"server error"});
+    }
+}
+
+export function logout(req,res){
+    try{
+        if(!req.session.user){
+            return res.status(200).json({"message":"Already logged out",auth:false})
+        }
+        new Promise((resolve,reject)=>{
+            req.session.destroy((error)=>{
+                if(error){
+                    reject(error);
+
+                }
+                else{
+                    resolve();
+                    
+                }
+            })
+        }).then(()=>{
+            return res.status(200).json({"message":"deleted session successfully",auth:false})
+        }).catch((error)=>{
+            console.log(error);
+        })
+    }catch(error){
+        return res.status(500).json({"message":"server error",auth:false})
+    }
+}
+
+export function status(req,res){
+    try{
+        if(req.session.user){
+            return res.status(200).json({"message":"Logged in", auth:true})
+        }
+        else{
+            return res.status(409).json({"message":"Logged out",auth:false})
+        }
+    }catch(error){
+        console.log(error);
+        return res.status(500).json({"message":"server error"})
     }
 }

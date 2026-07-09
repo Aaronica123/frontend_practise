@@ -6,6 +6,8 @@ import pgSession from "connect-pg-simple";
 import cors from "cors";
 import { create } from "./actions.js";
 import Login from "./actions.js";
+import { logout } from "./actions.js";
+import { status } from "./actions.js";
 
 const con={
     methods:["GET","POST","PUT","DELETE"],
@@ -50,4 +52,6 @@ app.use(session(conf));
 app.use(express.json());
 app.post("/create",create);
 app.post("/login",Login);
+app.post("/logout",logout);
+app.post("/status",status);
 export default app;
